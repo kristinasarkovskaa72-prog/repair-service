@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Мои заявки{% endblock %}
+{% block content %}
+<section class="container section">
+  <div class="page-head">
+    <h1>Мои заявки</h1>
+    <button class="btn" data-open="new-request">+ Новая заявка</button>
+  </div>
+
+  {% if rows %}
+  <div class="cards">
+    {% for r in rows %}
+    <article class="card req fade-in">
+      <div class="req__top"><b>№{{ r.id }} · {{ r.device }}</b>
+        <span class="badge badge--{{ r.sid }}">{{ r.status }}</span></div>
+      <p class="req__model">{{ r.model }}</p>
+      <p class="muted">{{ r.problem }}</p>
+      <div class="req__meta">
+        <span>📅 {{ r.visit_date }}</span>
+        <span>💳 {{ 'Картой' if r.payment == 'card' else 'Наличными' }}</span>
+      </div>
+      <div class="progress" aria-label="Ход ремонта"><i style="--p: {{ {1:15,2:55,3:100,4:100}[r.sid] }}%"></i></div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty card"><p>У вас пока нет заявок.</p><button class="btn" data-open="new-request">Создать первую</button></div>
+  {% endif %}
+</section>
+
+<dialog class="modal" id="new-request" {% if errors %}data-autoopen{% endif %} aria-labelledby="nr-title">
+  <form method="post" class="form" novalidate>
+    <div class="modal__head"><h2 id="nr-title">Новая заявка</h2>
+      <button type="button" class="modal__close" data-close aria-label="Закрыть">×</button></div>
+    <div class="field {% if errors.device_type_id %}field--error{% endif %}">
+      <label for="device_type_id">Тип устройства</label>
+      <select id="device_type_id" name="device_type_id" required>
+        <option value="">— выберите —</option>
+        {% for d in devices %}<option value="{{ d.id }}" {% if form.device_type_id == d.id|string %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select><small class="field__err">{{ errors.device_type_id or '' }}</small>
+    </div>
+    <div class="field {% if errors.model %}field--error{% endif %}">
+      <label for="model">Модель</label>
+      <input id="model" name="model" value="{{ form.model or '' }}" placeholder="Samsung Galaxy A54" required>
+      <small class="field__err">{{ errors.model or '' }}</small>
+    </div>
+    <div class="field {% if errors.problem %}field--error{% endif %}">
+      <label for="problem">Неисправность</label>
+      <textarea id="problem" name="problem" rows="3" placeholder="Не включается после падения" required>{{ form.problem or '' }}</textarea>
+      <small class="field__err">{{ errors.problem or '' }}</small>
+    </div>
+    <div class="row2">
+      <div class="field {% if errors.visit_date %}field--error{% endif %}">
+        <label for="visit_date">Дата визита</label>
+        <input id="visit_date" name="visit_date" type="date" min="{{ today }}" value="{{ form.visit_date or '' }}" required>
+        <small class="field__err">{{ errors.visit_date or '' }}</small>
+      </div>
+      <fieldset class="field {% if errors.payment %}field--error{% endif %}">
+        <legend>Оплата</legend>
+        <label class="radio"><input type="radio" name="payment" value="cash" {% if form.payment == 'cash' %}checked{% endif %}> Наличными</label>
+        <label class="radio"><input type="radio" name="payment" value="card" {% if form.payment == 'card' %}checked{% endif %}> Картой</label>
+        <small class="field__err">{{ errors.payment or '' }}</small>
+      </fieldset>
+    </div>
+    <button class="btn btn--block" type="submit">Отправить заявку</button>
+  </form>
+</dialog>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Регистрация{% endblock %}
+{% block content %}
+<section class="auth container">
+  <form class="card form fade-in" method="post" novalidate id="register-form">
+    <h1>Регистрация</h1>
+    {% macro field(name, label, type='text', ph='', auto='') %}
+    <div class="field {% if errors[name] %}field--error{% endif %}">
+      <label for="{{ name }}">{{ label }}</label>
+      <input id="{{ name }}" name="{{ name }}" type="{{ type }}" value="{{ form[name] if type != 'password' else '' }}"
+             placeholder="{{ ph }}" autocomplete="{{ auto }}" required
+             aria-describedby="{{ name }}-err" {% if errors[name] %}aria-invalid="true"{% endif %}>
+      <small class="field__err" id="{{ name }}-err">{{ errors[name] or '' }}</small>
+    </div>
+    {% endmacro %}
+    {{ field('login', 'Логин', ph='ivan_petrov', auto='username') }}
+    {{ field('password', 'Пароль', 'password', 'не менее 6 символов', 'new-password') }}
+    {{ field('fio', 'ФИО', ph='Иванов Иван Иванович', auto='name') }}
+    {{ field('phone', 'Телефон', 'tel', '+7 (900) 123-45-67', 'tel') }}
+    {{ field('email', 'Email', 'email', 'mail@example.ru', 'email') }}
+    <button class="btn btn--block" type="submit">Зарегистрироваться</button>
+    <p class="form__alt">Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+  </form>
+</section>
+{% endblock %}
